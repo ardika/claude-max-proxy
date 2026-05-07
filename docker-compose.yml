@@ -1,0 +1,55 @@
+# Standalone deployment: claude-max-proxy + Caddy reverse proxy with HTTPS.
+#
+# Usage:
+#   1. cp .env.example .env  &&  edit .env
+#   2. cp Caddyfile.example Caddyfile  &&  edit DOMAIN
+#   3. docker compose up -d --build
+#   4. docker exec -it claude-proxy claude /login   # one-time, see README
+
+services:
+  claude-proxy:
+    build: .
+    image: claude-max-proxy:latest
+    container_name: claude-proxy
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - PROXY_TOKEN=${PROXY_TOKEN}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-haiku-4-5}
+      - PORT=3000
+    volumes:
+      # Persists OAuth credentials from `claude login` across container
+      # restarts and rebuilds. Run login once after first start.
+      - claude_creds:/home/node/.claude
+    networks:
+      - proxy_net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy_net
+    depends_on:
+      - claude-proxy
+
+volumes:
+  claude_creds:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+
+networks:
+  proxy_net:
+    driver: bridge

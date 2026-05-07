@@ -1,0 +1,23 @@
+{
+  "name": "claude-max-proxy",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "HTTP proxy that forwards client requests to Claude using your Claude.ai Max plan OAuth token (via the Claude Agent SDK), so you don't pay for API credits separately.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "author": "ardi <crowja@live.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ardika/claude-max-proxy"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.1.10",
+    "express": "^4.21.0"
+  }
+}

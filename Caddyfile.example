@@ -1,0 +1,6 @@
+# Replace `your.domain.tld` with the public hostname pointing at this VPS.
+# Caddy obtains a Let's Encrypt cert automatically.
+your.domain.tld {
+    encode zstd gzip
+    reverse_proxy claude-proxy:3000
+}
